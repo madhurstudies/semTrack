@@ -3,3 +3,4 @@ claudeBrain
 scripts
 .env
 login.env
+.data

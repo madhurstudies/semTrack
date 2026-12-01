@@ -1,0 +1,18 @@
+/* Sandbox toolbar: pinned to the bottom, wraps on a phone. sandbox.js sets body padding-bottom to its live height. */
+body.sandboxed { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+.sandboxed form[action="/api/logout"] { display: none; } /* no session to end in the sandbox */
+.sandbox-bar { position: fixed; inset: auto 0 0 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 12px max(16px, calc((100vw - 1100px) / 2 + var(--pad))) calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface); border-top: 1px solid var(--border); }
+.sandbox-bar .pill { margin-right: 4px; }
+.sandbox-bar .btn { height: 40px; padding: 0 12px; font-size: 13px; }
+.sandbox-bar .btn.danger { color: var(--negative); }
+.sandbox-bar .sb-date { width: 150px; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .sandbox-bar { display: grid; grid-template-columns: repeat(6, 1fr); padding-inline: 16px; }
+  .sandbox-bar .pill { grid-column: span 2; justify-self: start; }
+  .sandbox-bar .sb-date { grid-column: span 4; width: 100%; }
+  .sandbox-bar .btn { grid-column: span 2; justify-content: center; padding: 0 6px; white-space: normal; line-height: 16px; text-align: center; }
+}
+/* testing tool: on a phone it sits at the end of the page instead of covering 200px of it */
+@media (max-width: 820px) { .sandbox-bar { position: static; } body.sandboxed { padding-bottom: 0; } }

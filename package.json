@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node dev.mjs",
-    "test": "node test.mjs"
+    "sandbox": "SANDBOX=1 node dev.mjs",
+    "sim": "node tools/sim.mjs",
+    "test": "node --test \"test/*.test.mjs\""
   }
 }

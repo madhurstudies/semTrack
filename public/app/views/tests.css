@@ -1,0 +1,55 @@
+/* tests view: layout only, colours come from tokens in style.css */
+.tests-filter { width: auto; min-width: 180px; }
+.tests-form { margin-bottom: 16px; }
+.tests-msg { margin: 0 0 12px; font-size: 13px; color: var(--negative); }
+.tests-msg:empty { display: none; }
+.tests-acts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; white-space: nowrap; }
+.tests-acts .btn { height: 30px; }
+.tests-edit input { height: 32px; padding: 0 8px; min-width: 0; }
+.tests-edit input[type="date"] { min-width: 132px; }
+.tests-edit .tests-pair { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.tests-edit .tests-pair input { width: 72px; }
+.tests-edit .tests-msg { margin: 6px 0 0; text-align: right; }
+.tests-sum a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
+.tests-sum a:hover { text-decoration: underline; }
+.tests-grade { display: flex; align-items: center; gap: 8px; }
+.tests-bar { width: 96px; margin: 6px 0 0 auto; }
+.tests-stack { grid-template-columns: minmax(0, 1fr); } /* lets .table-wrap scroll instead of widening the page */
+.tests-list td.num, .tests-list td:nth-child(3), .tests-sum td.num { white-space: nowrap; }
+@media (max-width: 820px) {
+  .tests-acts .icon-btn.small { width: 40px; height: 40px; }
+  .tests-acts .link-btn { min-height: 40px; padding-inline: 4px; }
+  .tests-acts .btn { height: 40px; }
+}
+/* phone: each test becomes a two-line card instead of a cramped six-column row */
+@media (max-width: 600px) {
+  .tests-list thead, .tests-sum thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tests-list, .tests-list tbody, .tests-sum, .tests-sum tbody { display: block; }
+  .tests-list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--rule); }
+  table.tests-list td, table.tests-sum td { border: 0; padding: 0; }
+  table.tests-list tr:hover td, table.tests-sum tr:hover td { background: none; }
+  .tests-list td:nth-child(1) { grid-area: 1 / 1; font-weight: 500; }
+  .tests-list td:nth-child(2) { grid-area: 2 / 1; color: var(--muted); font-size: 13px; }
+  .tests-list td:nth-child(3) { grid-area: 3 / 1; color: var(--muted); font-size: 13px; }
+  .tests-list td:nth-child(2), .tests-list td:nth-child(3) { padding-top: 2px; }
+  .tests-list td:nth-child(4) { grid-area: 1 / 2; }
+  .tests-list td:nth-child(5) { grid-area: 1 / 3; }
+  .tests-list td:nth-child(6) { grid-area: 2 / 2 / 4 / 4; }
+  .tests-list tr.tests-edit { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .tests-list tr.tests-edit td { grid-area: auto; }
+  .tests-edit input, .tests-edit input[type="date"] { width: 100%; height: 40px; min-width: 0; }
+  .tests-edit .tests-pair { justify-content: flex-start; }
+  .tests-edit .tests-pair input { flex: 1; width: auto; }
+  .tests-list tr.tests-edit td:nth-child(5) { display: none; }
+  .tests-edit .tests-acts { justify-content: flex-start; }
+  .tests-edit .tests-msg { text-align: left; }
+  .tests-filter { min-width: 0; max-width: 60%; }
+  /* summary: subject + grade, then tests, score and % with its bar */
+  .tests-sum tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; column-gap: 16px; row-gap: 6px; align-items: center; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .tests-sum td:nth-child(1) { grid-area: 1 / 1 / 2 / 4; font-weight: 500; }
+  .tests-sum td:nth-child(5) { grid-area: 1 / 4; }
+  .tests-sum td:nth-child(2) { grid-area: 2 / 1; text-align: left; }
+  .tests-sum td:nth-child(3) { grid-area: 2 / 2; text-align: left; }
+  .tests-sum td:nth-child(4) { grid-area: 2 / 3 / 3 / 5; }
+  .tests-sum td[data-label]::before { content: attr(data-label) " "; color: var(--muted); }
+}

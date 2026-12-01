@@ -1,0 +1,13 @@
+/* Analytics view */
+.an-chart { position: relative; min-height: 220px; }
+.an-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.an-row-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
+.an-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-figs { display: flex; align-items: center; gap: 8px; flex: none; }
+.an-pct { min-width: 6ch; text-align: right; font-weight: 500; }
+.an-track { position: relative; height: 8px; border-radius: 4px; background: var(--raised); }
+.an-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--hue); box-shadow: var(--glow); }
+.an-tick { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); }
+.an-foot { margin: 12px 0 0; font-size: 13px; }
+/* grid items default to min-width:auto, so nowrap names and the table would push the page wider than a phone */
+.an > *, .an .cols > *, .an-bars > li { min-width: 0; }

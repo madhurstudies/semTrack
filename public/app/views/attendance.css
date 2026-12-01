@@ -1,0 +1,95 @@
+/* Attendance view */
+.att-view > *, .att-cols > * { min-width: 0; } /* grid items: shrink to the viewport, not to the controls'/table's width */
+.att-head { align-items: flex-start; flex-wrap: wrap; }
+.att-note { margin: 0; font-size: 13px; }
+.att-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.att-nav .icon-btn { width: 40px; height: 40px; }
+.att-date { width: auto; }
+
+.att-rows { list-style: none; margin: 0; padding: 0; }
+.att-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--rule); }
+.att-row:first-child { border-top: 0; padding-top: 0; }
+.att-what { display: flex; gap: 12px; align-items: baseline; flex: 1 1 160px; min-width: 0; }
+.att-time { color: var(--muted); font-size: 13px; min-width: 88px; }
+.att-subj { font-weight: 500; overflow-wrap: anywhere; }
+.att-kind { font-size: 12px; }
+.att-ctl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex: none; }
+
+/* points stepper */
+.step { display: inline-flex; align-items: center; gap: 4px; }
+.step > .num { min-width: 18px; text-align: right; }
+.step > .muted { font-size: 12px; margin-right: 2px; }
+.step-btn { width: 40px; height: 40px; border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--surface);
+  color: var(--text); font: 16px var(--font); cursor: pointer; }
+.step-btn:hover:not(:disabled) { border-color: var(--text); }
+.step-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* status segmented control: semantic pill colours when pressed */
+.seg { display: inline-flex; border: 1px solid var(--control); border-radius: var(--radius-control); overflow: hidden; }
+.seg button { height: 40px; padding: 0 12px; border: 0; border-left: 1px solid var(--control); background: var(--surface); color: var(--muted);
+  font: 13px var(--font); cursor: pointer; transition: background 150ms, color 150ms; }
+.seg button:first-child { border-left: 0; }
+.seg button:hover { color: var(--text); }
+.seg button:focus-visible { outline-offset: -2px; }
+.seg .seg-present[aria-pressed="true"] { background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
+.seg .seg-absent[aria-pressed="true"] { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+.seg .seg-cancelled[aria-pressed="true"] { background: var(--pill-neutral-bg); color: var(--pill-neutral-ink); }
+
+.att-actions { margin-top: 16px; }
+.att-extra { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.att-extra summary { cursor: pointer; color: var(--muted); min-height: 40px; display: flex; align-items: center; }
+.att-extra summary:hover { color: var(--text); }
+.att-extra .muted { margin: 0 0 12px; font-size: 13px; }
+.att-extra .field { gap: 6px; }
+
+/* not marked yet */
+.att-todo { list-style: none; margin: 0; padding: 0; }
+.att-jump { width: 100%; min-height: 40px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 8px;
+  border: 0; border-top: 1px solid var(--rule); background: none; color: var(--text); font: 14px var(--font); cursor: pointer; text-align: left; }
+.att-todo li:first-child .att-jump { border-top: 0; }
+.att-jump:hover { background: var(--panel); }
+.att-more { margin: 8px 0 0; font-size: 13px; }
+
+/* calendar */
+.att-cal .panel-head { margin-bottom: 8px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 520px; }
+.cal-dow { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; }
+.cal-day { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 2px; border: 1px solid transparent;
+  border-radius: var(--radius-control); background: var(--panel); color: var(--text); font: 13px var(--font); cursor: pointer; }
+.cal-day:hover { border-color: var(--control); }
+.cal-mark { font-size: 12px; line-height: 14px; min-height: 14px; font-weight: 600; }
+.cal-present .cal-mark { color: var(--positive); }
+.cal-absent .cal-mark { color: var(--negative); }
+.cal-unmarked .cal-mark { color: var(--warning); }
+.cal-unmarked { border-style: dashed; border-color: var(--warning); }
+.cal-cancelled, .cal-none, .cal-out { color: var(--muted); }
+.cal-out { background: none; opacity: .5; }
+.cal-day.today { border-color: var(--text); }
+.cal-day.sel { outline: 2px solid var(--text); outline-offset: 1px; }
+.cal-key { margin: 8px 0 0; font-size: 12px; }
+
+/* predictor */
+.att-tl { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.att-target { width: 72px; }
+.att-table td.num { white-space: nowrap; }
+.att-total td { font-weight: 500; border-top: 1px solid var(--control); }
+
+@media (max-width: 420px) {
+  /* stepper beside the subject, status control on its own full-width line */
+  .att-ctl { display: contents; }
+  .att-what { flex-direction: column; gap: 2px; flex-basis: 0; } /* leaves room for the stepper on the subject's line */
+  .att-time { min-width: 0; }
+  .seg { flex: 1 1 100%; }
+  .seg button { flex: 1; padding: 0 6px; }
+  /* subject table as stacked rows: name | attended, bar, status | best by end */
+  .att-table thead { display: none; }
+  .att-table, .att-table tbody, .att-table tfoot { display: block; }
+  .att-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .att-table tbody tr:first-child { border-top: 0; padding-top: 0; }
+  .att-table tr.att-total { border-top: 1px solid var(--control); }
+  table.list.att-table td { display: block; padding: 0; border: 0; background: none; }
+  .att-table td:first-child { font-weight: 500; overflow-wrap: anywhere; flex: 1 1 100%; }
+  .att-table td[data-label]::before { content: attr(data-label) " "; color: var(--muted); font-size: 12px; font-weight: 400; }
+  .att-date { flex: 1; }
+}
+@media (max-width: 420px) { .att-tl { flex: 1 1 100%; justify-content: space-between; } }

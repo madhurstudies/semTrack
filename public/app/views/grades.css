@@ -1,0 +1,11 @@
+/* Grades view */
+.gr > *, .gr .cols > * { min-width: 0; }
+.gr-field { display: flex; align-items: center; gap: 12px; }
+.gr-target { width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+.gr-msg { margin: 14px 0 0; font-size: 16px; }
+.gr-foot { margin: 12px 0 0; font-size: 13px; }
+.gr-name { min-width: 140px; }
+.gr-uni { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 0; }
+.gr-rules { margin: 0 0 16px; padding-left: 18px; display: grid; gap: 6px; }
+.gr-result { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.gr-check { display: inline-flex; align-items: center; gap: 8px; }

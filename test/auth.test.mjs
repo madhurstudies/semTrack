@@ -1,6 +1,6 @@
-// npm test: session signing + login handler. No network.
+// Session signing, login handler and middleware. No network.
 import assert from 'node:assert/strict';
-import { sign, verify } from './lib/session.js';
+import { sign, verify } from '../lib/session.js';
 
 const t = await sign('s3cret');
 assert.equal(await verify('s3cret', t), true);
@@ -11,7 +11,7 @@ assert.equal(await verify('s3cret', undefined), false);
 assert.equal(await verify(undefined, t), false, 'missing secret fails closed');
 
 Object.assign(process.env, { LOGIN_ID: 'me', LOGIN_PASSWORD: 'pw', SESSION_SECRET: 's3cret' });
-const { POST } = await import('./api/login.js');
+const { POST } = await import('../api/login.js');
 const login = (id, password) => POST(new Request('http://x/api/login', { method: 'POST', body: new URLSearchParams({ id, password }) }));
 const ok = await login('me', 'pw');
 assert.equal(ok.headers.get('location'), '/app/');
@@ -20,7 +20,7 @@ const bad = await login('me', 'nope');
 assert.equal(bad.headers.get('location'), '/#bad');
 assert.equal(bad.headers.get('set-cookie'), null);
 
-const { default: mw } = await import('./middleware.js');
+const { default: mw } = await import('../middleware.js');
 const sid = ok.headers.get('set-cookie').split(';')[0];
 assert.equal((await mw(new Request('http://x/app/'))).headers.get('location'), 'http://x/');
 assert.equal(await mw(new Request('http://x/app/', { headers: { cookie: sid } })), undefined);

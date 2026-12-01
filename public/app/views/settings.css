@@ -1,0 +1,67 @@
+/* Settings view: secondary tab row, general form, subjects table, weekly timetable. Tokens only. */
+.subtabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+.subtabs a { padding: 0 12px; height: 32px; display: inline-flex; align-items: center; border-radius: var(--radius-control);
+  color: var(--muted); text-decoration: none; font-size: 13px; }
+.subtabs a:hover { color: var(--text); }
+.subtabs a[aria-current="page"] { background: var(--raised); color: var(--text); }
+
+/* general: form + overview */
+.settings-cols { align-items: stretch; }
+.overview-panel { display: flex; flex-direction: column; }
+.overview-panel .actions { margin-top: auto; }
+.overview { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; margin: 0 0 20px; }
+.overview dt { color: var(--muted); }
+.overview dd { margin: 0; text-align: right; }
+
+/* subjects: inline-editable rows */
+.subjects-table input, .subjects-table select { height: 36px; border-radius: var(--radius-control); }
+.subjects-table td:nth-child(1) { min-width: 180px; }
+.subjects-table td:nth-child(2) { width: 120px; }
+.subjects-table td:nth-child(3) { width: 96px; }
+.subjects-table td:nth-child(3) input { text-align: right; }
+.subjects-table td:nth-child(4) { width: 84px; }
+.subjects-table td:nth-child(4) input { text-align: right; }
+.subjects-table td:nth-child(5) { width: 180px; }
+.subjects-table .del { width: 200px; text-align: right; }
+.consequence { font-size: 12px; line-height: 16px; color: var(--muted); }
+
+/* timetable: version picker, then one day per panel, stacked; a slot row needs ~700px to keep the subject readable */
+.tt-head { display: grid; gap: 12px; justify-items: start; }
+.tt-head p { margin: 0; }
+.week { display: grid; gap: var(--gap); }
+.slots { list-style: none; margin: 0 0 12px; padding: 0; }
+.slot { display: grid; grid-template-columns: auto minmax(0, 1fr) 112px auto auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); }
+.slot:first-child { border-top: 0; padding-top: 0; }
+.slot input, .slot select { height: 36px; border-radius: var(--radius-control); padding: 0 8px; }
+.slot-times { display: flex; align-items: center; gap: 4px; }
+.slot-times input { width: 104px; }
+.slot-points { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+.slot-points input { width: 56px; text-align: right; }
+.slot input[aria-invalid] { border-color: var(--negative); }
+.slot-error { grid-column: 1 / -1; font-size: 12px; color: var(--negative); }
+.slot-error:empty { display: none; }
+.day-none { margin: 0 0 12px; }
+
+@media (max-width: 760px) {
+  /* slot rows: times on one line, subject full width, kind + points + delete below */
+  .slot { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .slot-times, .slot-subject { grid-column: 1 / -1; }
+  .slot-times input { flex: 1; width: auto; }
+}
+@media (max-width: 640px) {
+  /* subjects table becomes stacked cards */
+  .subjects-table thead { display: none; }
+  .subjects-table, .subjects-table tbody { display: block; }
+  .subjects-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .subjects-table tr:first-child { border-top: 0; padding-top: 0; }
+  .subjects-table tr:hover td { background: none; }
+  table.list.subjects-table td { display: block; width: auto !important; min-width: 0 !important; padding: 0; border: 0; text-align: left; }
+  .subjects-table td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .subjects-table td:nth-child(1), .subjects-table td:nth-child(5), .subjects-table .del { grid-column: 1 / -1; }
+  table.list.subjects-table td.del { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .consequence { flex-basis: 100%; }
+  .slot input, .slot select, .slot .icon-btn, .subjects-table input, .subjects-table select, .day > .btn.small, .settings-cols .btn { height: 40px; }
+  .slot .icon-btn.small { width: 40px; }
+  .subtabs a, .subjects-table .del .link-btn, .overview-panel .actions a { min-height: 40px; }
+  .overview-panel .actions a { display: inline-flex; align-items: center; }
+}
