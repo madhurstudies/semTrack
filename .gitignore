@@ -1,0 +1,8 @@
+init
+claudeBrain
+.env
+login.env
+__pycache__/
+node_modules/
+.vercel/
+.taste-skill/

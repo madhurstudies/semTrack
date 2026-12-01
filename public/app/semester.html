@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<title>semTrack · Semester</title>
+<script src="/app/app.js" defer></script>
+</head>
+<body>
+<header class="bar"><div>
+  <a class="brand" href="/app/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="10.5" width="20" height="3" rx="1.5" fill="#d4d4d4"/><rect x="2" y="10.5" width="11" height="3" rx="1.5" fill="#1d5fbf"/><circle cx="13" cy="12" r="4" fill="#141414"/></svg>semTrack</a>
+  <form method="post" action="/api/logout"><button class="link-btn">Sign out</button></form>
+</div></header>
+<main>
+  <p class="crumb"><a href="/app/">Semesters</a> / <span id="crumb"></span></p>
+  <h1 id="title"></h1>
+  <p class="sub" id="finding"></p>
+
+  <section class="panel" aria-labelledby="t-progress">
+    <h2 id="t-progress">Progress</h2>
+    <div class="track-bar" id="track"><span></span></div>
+    <div class="track-ends num"><span id="start-label"></span><span id="end-label"></span></div>
+    <p class="big num" id="big"></p>
+  </section>
+
+  <section class="settings" aria-labelledby="t-settings">
+    <div>
+      <h2 id="t-settings">Semester settings</h2>
+      <p>The name and dates shown on this semester's card. Saved on this device.</p>
+    </div>
+    <form id="settings">
+      <div class="field"><label for="f-name">Name</label><input id="f-name" name="title" required maxlength="40"></div>
+      <div class="pair">
+        <div class="field"><label for="f-start">Start date</label><input id="f-start" name="start" type="date" required></div>
+        <div class="field"><label for="f-end">End date</label><input id="f-end" name="end" type="date" required></div>
+      </div>
+      <div class="actions"><button class="btn">Save</button><span class="stamp" id="stamp" role="status"></span></div>
+    </form>
+  </section>
+</main>
+</body>
+</html>
