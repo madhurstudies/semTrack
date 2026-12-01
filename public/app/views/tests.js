@@ -1,6 +1,6 @@
 // Tests view: add, inline-edit and delete tests per subject, plus a per-subject grade summary. Numbers come from core.
 import { subjectOf, testStats, subjectGrade, uid, isDate } from '../core.js';
-import { el, empty, field, subjectSelect, iconButton, confirmButton, pct, fmtDate } from '../ui.js';
+import { el, empty, field, subjectSelect, iconButton, confirmButton, pct, fmtDate, subjectTag } from '../ui.js';
 
 let editingId = null; // survives the re-render that starts an edit; cleared when that row is gone
 
@@ -101,7 +101,7 @@ export function render(root, ctx) {
 
   const rowOf = t => (t.id === editingId ? editRow(t, subjectName(t.subjectId), ctx) : el('tr', {},
     el('td', { textContent: t.name }),
-    el('td', { textContent: subjectName(t.subjectId) }),
+    el('td', {}, subjectOf(sem, t.subjectId) ? subjectTag(sem, t.subjectId, subjectName(t.subjectId)) : '—'),
     el('td', { textContent: fmtDate(t.date) }),
     el('td', { className: 'num', textContent: `${num(t.score)} / ${num(t.max)}${t.outOf == null ? '' : ` → ${num(scaledOf(t))} / ${num(t.outOf)}`}` }),
     el('td', { className: 'num', textContent: pct(pctOf(t)) }),
@@ -132,7 +132,7 @@ export function render(root, ctx) {
         el('th', { className: 'num', textContent: 'Score' }), el('th', { className: 'num', textContent: '%' }),
         el('th', { textContent: 'Grade' }))),
       el('tbody', {}, ...sums.map(({ s, st, g }) => el('tr', {},
-        el('td', {}, el('a', { href: `#tests/${s.id}`, textContent: s.name })),
+        el('td', {}, subjectTag(sem, s.id, el('a', { href: `#tests/${s.id}`, textContent: s.name }))),
         el('td', { className: 'num', 'data-label': 'Tests', textContent: String(st.count) }),
         el('td', { className: 'num', 'data-label': 'Score', textContent: st.count ? `${num(st.score)} / ${num(st.max)}` : '—' }),
         el('td', { className: 'num' }, pct(st.pct), st.pct == null ? null : bar(st.pct)),

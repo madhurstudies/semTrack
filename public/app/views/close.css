@@ -17,3 +17,4 @@
   .cl-row .seg { flex: 1 1 100%; }
   .cl-row .seg button { flex: 1; }
 }
+.cl-main .tag { white-space: normal; line-height: 1.3; padding-block: 2px; }

@@ -9,9 +9,10 @@ const VIEWS = {
   attendance: () => import('./views/attendance.js'),
   tests: () => import('./views/tests.js'),
   analytics: () => import('./views/analytics.js'),
+  timetable: () => import('./views/timetable.js'),
   grades: () => import('./views/grades.js'),
   close: () => import('./views/close.js'), // #close/YYYY-MM-DD: end-of-day flow, opened from the dashboard
-  settings: () => import('./views/settings.js'), // #settings, #settings/subjects, #settings/timetable
+  settings: () => import('./views/settings.js'), // #settings, #settings/subjects
 };
 
 const data = load();

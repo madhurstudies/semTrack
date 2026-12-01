@@ -1,7 +1,7 @@
 // Grades guide: what you need for your target, per-subject shares, marks needed, rules, and official result entry.
 import { testStats, subjectGrade, sgpa, targetPlan } from '../core.js';
 import { PROGRAMME_CREDITS, GRADING } from '../syllabus.js';
-import { el, empty, pct, gpa, plural } from '../ui.js';
+import { el, empty, pct, gpa, plural, subjectTag } from '../ui.js';
 
 const panel = (question, note, ...body) => el('section', { className: 'panel' },
   el('div', { className: 'panel-head' }, el('h2', { textContent: question }), note && el('span', { className: 'muted num', textContent: note })), ...body);
@@ -47,7 +47,7 @@ export function render(root, ctx) {
   // ---- this semester
   const cur = est.sgpa, goal = needGp == null ? null : Math.max(needGp, cur ?? 0), goalG = goal == null ? null : gradeAtLeast(scale, goal);
   const semRows = rows.map(({ s, t, g, ca }) => el('tr', {},
-    el('td', { className: 'gr-name', textContent: s.name }), td(s.credits > 0 ? String(s.credits) : '—', 1),
+    el('td', { className: 'gr-name' }, subjectTag(sem, s.id, s.name)), td(s.credits > 0 ? String(s.credits) : '—', 1),
     td(s.credits > 0 && totalCr ? pct(s.credits / totalCr * 100, 0) : '—', 1), td(`${ca} / ${100 - ca}`, 1), td(pct(t.pct), 1),
     td(g ? `${g.grade}${g.estimated ? ' est.' : ''}` : '—', 1), td(goalG ? `${goalG.grade} (${goalG.gp})` : '—', 1)));
   const uniform = scale.filter(g => ['O', 'A+', 'A', 'B+'].includes(g.grade));
@@ -61,7 +61,7 @@ export function render(root, ctx) {
   const tg = goalG ?? gradeAtLeast(scale, 9);
   const need = rows.filter(r => r.t.pct != null).map(({ s, t, ca }) => {
     const c = ca / 100, e = c >= 1 ? null : (tg.min - c * t.pct) / (1 - c);
-    return el('tr', {}, el('td', { className: 'gr-name', textContent: s.name }), td(pct(t.pct), 1), td(e == null ? '—' : e <= 0 ? '0.0%' : e > 100 ? 'Over 100%' : pct(e), 1));
+    return el('tr', {}, el('td', { className: 'gr-name' }, subjectTag(sem, s.id, s.name)), td(pct(t.pct), 1), td(e == null ? '—' : e <= 0 ? '0.0%' : e > 100 ? 'Over 100%' : pct(e), 1));
   });
   const needPanel = panel(`What end-sem % do I need for ${tg.grade}?`, `${tg.grade} starts near ${tg.min}%`,
     need.length ? table([['Subject'], ['Tests so far', 1], ['End-sem % needed', 1]], need) : empty('Record tests to estimate the end-sem marks needed.'),
@@ -75,7 +75,7 @@ export function render(root, ctx) {
 
   // ---- result entry
   const done = el('input', { type: 'checkbox', checked: !!sem.result, 'aria-label': 'Result declared', on: { change: e => { sem.result = e.target.checked; save(); } } });
-  const entry = rows.map(({ s }) => el('tr', {}, el('td', { className: 'gr-name', textContent: s.name }), el('td', { className: 'num' },
+  const entry = rows.map(({ s }) => el('tr', {}, el('td', { className: 'gr-name' }, subjectTag(sem, s.id, s.name)), el('td', { className: 'num' },
     el('select', { 'aria-label': `Final grade for ${s.name}`, on: { change: e => { s.grade = e.target.value === '' ? null : Number(e.target.value); save(); } } },
       el('option', { value: '', textContent: '—' }), ...scale.map(g => el('option', { value: String(g.gp), selected: s.grade === g.gp, textContent: `${g.grade} (${g.gp})` }))))));
   const resultPanel = panel('Enter official grades', null,

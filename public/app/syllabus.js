@@ -51,7 +51,7 @@ export const CATALOG = {
 // The semester number in "Semester 4", or null.
 export const semNumber = sem => Number(/\d+/.exec(sem.name)?.[0] ?? sem.id) || null;
 export const courseFor = (sem, code) => CATALOG[semNumber(sem)]?.find(c => c[0] === code) ?? null;
-export const subjectFrom = ([code, name, credits, ca]) => ({ id: uid(), name, code, credits, grade: null, ca });
+export const subjectFrom = ([code, name, credits, ca]) => ({ id: uid(), name, code, credits, grade: null, ca, archived: false, color: null });
 
 // One-time: fill semesters 4-6 that have no subjects with their syllabus courses. Returns true if it changed data.
 export function seedSyllabus(data) {

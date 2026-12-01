@@ -1,6 +1,6 @@
 // Assignments: the semester dashboard. End-of-day log (Today panel), open list oldest first, done list.
 import { daysBetween, addDays, sessionsOn, subjectOf, assignmentStats, age, uid, unmarked } from '../core.js';
-import { el, empty, kpi, field, subjectSelect, iconButton, confirmButton, fmtShort, daysAgo, plural } from '../ui.js';
+import { el, empty, kpi, field, subjectSelect, iconButton, confirmButton, fmtShort, daysAgo, plural, subjectTag } from '../ui.js';
 
 let editing = null; // assignment id being edited inline
 let showDone = false; // keeps the Done <details> open across re-renders
@@ -42,7 +42,7 @@ export function render(root, ctx) {
     const due = el('input', { type: 'date', 'aria-label': `Due date for ${s.name}, optional` });
     const n = open.filter(a => a.subjectId === s.id).length;
     return el('form', { className: 'as-today-row', on: { submit: e => { e.preventDefault(); focusKey = `t:${s.id}`; if (!add(s.id, title.value, due.value)) { focusKey = null; title.focus(); } } } },
-      el('div', { className: 'as-subj' }, el('span', { textContent: s.name }), el('span', { className: 'muted num', textContent: `${n} open` })),
+      el('div', { className: 'as-subj' }, subjectTag(sem, s.id, s.name), el('span', { className: 'muted num', textContent: `${n} open` })),
       title, due, el('button', { type: 'submit', className: 'btn secondary', textContent: 'Add' }));
   });
   const todayPanel = el('section', { className: 'panel' },
@@ -89,7 +89,7 @@ export function render(root, ctx) {
     return el('li', { className: 'as-row' },
       el('label', { className: 'as-check' }, check),
       el('div', { className: 'as-main' }, el('div', { className: 'as-title', textContent: a.title }, a.flag && el('span', { className: 'pill warn', textContent: 'Priority' })),
-        el('div', { className: 'muted', textContent: s?.name ?? '—' }), notes(a)),
+        el('div', { className: 'muted' }, s ? subjectTag(sem, s.id, s.name) : '—'), notes(a)),
       el('div', { className: 'as-due' },
         a.due ? el('span', { className: 'num', textContent: `Due ${fmtShort(a.due)}` }) : el('span', { className: 'muted', textContent: 'No due date' }),
         over ? el('span', { className: 'pill neg', textContent: `Overdue ${daysAgo(daysBetween(a.due, today))}` }) : dueToday && el('span', { className: 'pill warn', textContent: 'Due today' })),
@@ -107,7 +107,7 @@ export function render(root, ctx) {
 
   // ---- Done
   const doneRow = a => editing === a.id ? editRow(a) : el('li', { className: 'as-row done' },
-    el('div', { className: 'as-main' }, el('div', { className: 'as-title', textContent: a.title }, a.flag && el('span', { className: 'pill warn', textContent: 'Priority' })), el('div', { className: 'muted', textContent: subjectOf(sem, a.subjectId)?.name ?? '—' }), notes(a)),
+    el('div', { className: 'as-main' }, el('div', { className: 'as-title', textContent: a.title }, a.flag && el('span', { className: 'pill warn', textContent: 'Priority' })), el('div', { className: 'muted' }, subjectOf(sem, a.subjectId) ? subjectTag(sem, a.subjectId, subjectOf(sem, a.subjectId).name) : '—'), notes(a)),
     el('div', { className: 'as-due muted num', textContent: `Done ${fmtShort(a.done)}` }),
     el('div', { className: 'as-age num' }, el('span', { textContent: `took ${daysAgo(age(a, today))}` })),
     el('div', { className: 'as-act' }, el('button', { type: 'button', className: 'link-btn', textContent: 'Reopen', on: { click: () => { a.done = null; ctx.save(); } } }),

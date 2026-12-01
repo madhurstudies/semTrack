@@ -27,9 +27,22 @@ export const KINDS = ['Lecture', 'Lab', 'Tutorial'];
 export const STATUSES = ['present', 'absent', 'cancelled'];
 
 export const newSemester = (n, extra = {}) => ({
-  id: String(n), name: `Semester ${n}`, start: '', end: '', threshold: 75, result: false, versions: [],
-  subjects: [], slots: [], attendance: [], assignments: [], tests: [], ...extra,
+  id: String(n), name: `Semester ${n}`, start: '', end: '', threshold: 75, result: false,
+  subjects: [], timetables: [defaultTimetable()], attendance: [], assignments: [], tests: [], ...extra,
 });
+
+// ---------- timetable layer ----------
+// sem.timetables: [{ id, from: null | date, periods: [{ id, start, end }], cells: [{ id, day, period, span, type, subjectId, kind, points }] }]
+// The first timetable has from: null; each later one starts on its `from` date (a changed routine or changed period
+// timings). A cell sits in one period (or `span` consecutive periods) on one weekday; type 'class' | 'lunch' | 'free' (ELH).
+// Attendance is a separate layer: records keep their own snapshot and only point at a cell id (slotId) to line up.
+export const CELL_TYPES = ['class', 'lunch', 'free'];
+export const DEFAULT_PERIODS = [['09:00', '09:55'], ['09:55', '10:50'], ['10:50', '11:45'], ['11:45', '12:40'], ['12:40', '13:35'],
+  ['13:35', '14:30'], ['14:30', '15:25'], ['15:25', '16:20']];
+export function defaultTimetable(from = null) {
+  return { id: from ? `tt-${from}` : 'tt-1', from, periods: DEFAULT_PERIODS.map(([start, end], i) => ({ id: `p${i + 1}`, start, end })),
+    cells: [1, 2, 3, 4, 5].map(day => ({ id: `lunch-${day}`, day, period: 'p5', span: 1, type: 'lunch', subjectId: null, kind: 'Lecture', points: 1 })) };
+}
 export const seed = () => ({ version: 2, semesters: [4, 5, 6].map(n => newSemester(n)), past: [], scale: DEFAULT_SCALE.map(g => ({ ...g })), target: null, seeded: false });
 
 const num = (v, fb, min = -Infinity, max = Infinity) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fb; };
@@ -46,19 +59,15 @@ export function normalize(raw) {
       id: str(x.id) || uid(), name: str(x.name, 'Subject').trim() || 'Subject', code: str(x.code).trim(),
       credits: num(x.credits, 0, 0, 40), grade: x.grade == null || x.grade === '' ? null : num(x.grade, null, 0, 10),
       ca: num(x.ca, 40, 0, 100), // continuous-assessment share of the final mark, %; the rest is the end-semester exam
+      archived: x.archived === true, // retired: hidden from pickers, history kept
+      color: x.color == null || x.color === '' ? null : num(x.color, null, 0, 359), // hue 0-359; null = automatic
     }));
     const ids = new Set(subjects.map(x => x.id));
-    const versions = [...new Set((Array.isArray(s.versions) ? s.versions : []).filter(isDate))].sort();
     return {
       id: str(String(s.id ?? '')) || uid(), name: str(s.name, 'Semester').trim() || 'Semester',
       start: date0(s.start), end: date0(s.end), threshold: num(s.threshold, 75, 1, 99), result: s.result === true,
-      versions, // dates a changed timetable starts from; slots with from: null belong to the first timetable
       subjects,
-      slots: arr(s.slots).filter(x => ids.has(x.subjectId) && (x.from == null || versions.includes(x.from))).map(x => ({
-        id: str(x.id) || uid(), subjectId: x.subjectId, day: num(x.day, 1, 1, 7) | 0,
-        start: isTime(x.start) ? x.start : '09:00', end: isTime(x.end) ? x.end : '10:00',
-        kind: KINDS.includes(x.kind) ? x.kind : 'Lecture', points: num(x.points, 1, 1, 10) | 0, from: x.from ?? null,
-      })),
+      timetables: normTimetables(s, ids),
       // records keep their own subject/time/points so later timetable edits never rewrite history
       attendance: arr(s.attendance).filter(x => isDate(x.date) && STATUSES.includes(x.status) && ids.has(x.subjectId)).map(x => ({
         id: str(x.id) || uid(), date: x.date, slotId: str(x.slotId) || null, subjectId: x.subjectId,
@@ -87,11 +96,59 @@ export function normalize(raw) {
   };
 }
 
+// Timetables from raw data; migrates the old flat `slots` (+ `versions`) model, keeping slot ids as cell ids so
+// attendance records stay lined up.
+function normTimetables(s, ids) {
+  const fix = t => {
+    const periods = arr(t.periods).filter(p => isTime(p.start) && isTime(p.end) && p.start < p.end)
+      .map(p => ({ id: str(p.id) || uid(), start: p.start, end: p.end })).sort((a, b) => a.start.localeCompare(b.start));
+    const pos = new Map(periods.map((p, i) => [p.id, i]));
+    const cells = arr(t.cells).filter(c => pos.has(c.period) && CELL_TYPES.includes(c.type) && (c.type !== 'class' || ids.has(c.subjectId)))
+      .map(c => ({ id: str(c.id) || uid(), day: num(c.day, 1, 1, 7) | 0, period: c.period,
+        span: Math.min(num(c.span, 1, 1, 12) | 0, periods.length - pos.get(c.period)), type: c.type,
+        subjectId: c.type === 'class' ? c.subjectId : null, kind: KINDS.includes(c.kind) ? c.kind : 'Lecture', points: num(c.points, 1, 1, 10) | 0 }));
+    return { id: str(t.id) || uid(), from: isDate(t.from) ? t.from : null, periods, cells };
+  };
+  let list;
+  if (Array.isArray(s.timetables)) list = arr(s.timetables).map(fix);
+  else if (Array.isArray(s.slots)) { // v2 flat slots → one timetable per `from`, periods from the distinct times
+    const froms = [null, ...(Array.isArray(s.versions) ? s.versions.filter(isDate) : [])];
+    list = froms.map((from, k) => {
+      const slots = arr(s.slots).filter(x => (x.from ?? null) === from && isTime(x.start) && isTime(x.end));
+      const times = [...new Set(slots.map(x => `${x.start}-${x.end}`))].sort();
+      const periods = times.map((t, i) => ({ id: `p${i + 1}`, start: t.slice(0, 5), end: t.slice(6) }));
+      return fix({ id: from ? `tt-${from}` : 'tt-1', from, periods,
+        cells: slots.map(x => ({ ...x, type: 'class', span: 1, period: `p${times.indexOf(`${x.start}-${x.end}`) + 1}` })) });
+    });
+  } else list = [defaultTimetable()];
+  const seen = new Set();
+  list = list.filter(t => !seen.has(t.from) && seen.add(t.from)).sort((a, b) => (a.from ?? '').localeCompare(b.from ?? ''));
+  if (list[0]?.from !== null) list.unshift(defaultTimetable());
+  return list;
+}
+
 export const subjectOf = (sem, id) => sem.subjects.find(s => s.id === id);
+
+// Subject colour tags. A subject stores only a hue (0-359); each theme decides lightness and chroma (style.css,
+// --tag-*), so the same red reads as red in every theme, tuned to it. Automatic hues go round PALETTE in an order that
+// keeps neighbours far apart.
+export const PALETTE = [['Red', 25], ['Blue', 255], ['Green', 150], ['Orange', 55], ['Purple', 305], ['Teal', 185],
+  ['Amber', 80], ['Pink', 350], ['Cyan', 210], ['Lime', 125]];
+// "Design and Analysis of Algorithms" → "DAA", "Python" → "Pyth": short labels for tags and timetable cells.
+export const shortName = s => {
+  const w = (s?.name ?? '').split(/[\s-]+/).filter(x => x && !/^(and|of|the|for|in|to|&)$/i.test(x));
+  return w.length > 1 ? w.map(x => (/^[IVX]+$/.test(x) ? x : x[0].toUpperCase())).join('') : (w[0] ?? '').slice(0, 4);
+};
+export function subjectHue(sem, id) {
+  const i = sem.subjects.findIndex(s => s.id === id);
+  if (i < 0) return 0;
+  return sem.subjects[i].color ?? PALETTE[i % PALETTE.length][1];
+}
 // Deleting a subject removes everything that belongs to it.
 export function removeSubject(sem, id) {
   sem.subjects = sem.subjects.filter(s => s.id !== id);
-  for (const k of ['slots', 'attendance', 'assignments', 'tests']) sem[k] = sem[k].filter(x => x.subjectId !== id);
+  for (const k of ['attendance', 'assignments', 'tests']) sem[k] = sem[k].filter(x => x.subjectId !== id);
+  for (const t of sem.timetables) t.cells = t.cells.filter(c => c.subjectId !== id);
 }
 
 // ---------- semester progress ----------
@@ -108,28 +165,37 @@ export const inSemester = (sem, d) => !!sem.start && !!sem.end && d >= sem.start
 
 // ---------- timetable and attendance ----------
 const byTime = (a, b) => (a.start || '').localeCompare(b.start || '');
-// Timetable versions: null (the first one) plus each date in sem.versions. A date uses the latest version started on
-// or before it, and only that version's slots.
-export const versionAt = (sem, d) => (sem.versions ?? []).filter(v => v <= d).at(-1) ?? null;
-export const slotsOf = (sem, from) => sem.slots.filter(s => (s.from ?? null) === from);
+// The timetable in force on date d: the latest one started on or before it.
+export const timetableAt = (sem, d) => sem.timetables.filter(t => t.from === null || t.from <= d).at(-1) ?? null;
+// Class cells of one timetable as slots with real times: { id, subjectId, day, start, end, kind, points, from }.
+export function slotsOf(tt) {
+  if (!tt) return [];
+  const idx = new Map(tt.periods.map((p, i) => [p.id, i]));
+  return tt.cells.filter(c => c.type === 'class').map(c => {
+    const i = idx.get(c.period), last = tt.periods[Math.min(i + c.span - 1, tt.periods.length - 1)];
+    return { id: c.id, subjectId: c.subjectId, day: c.day, start: tt.periods[i].start, end: last.end, kind: c.kind, points: c.points, from: tt.from };
+  });
+}
+export const allSlots = sem => sem.timetables.flatMap(slotsOf);
 export const slotsOn = (sem, d) => {
   if (!inSemester(sem, d)) return [];
-  const v = versionAt(sem, d), wd = weekday(d);
-  return sem.slots.filter(s => (s.from ?? null) === v && s.day === wd).sort(byTime);
+  const wd = weekday(d);
+  return slotsOf(timetableAt(sem, d)).filter(s => s.day === wd).sort(byTime);
 };
-// Start a new timetable on `date`, copied from the one in force that day. Returns false if one already starts then.
+// Start a new timetable on `date` (routine or timings change), copied from the one in force that day.
+// Returns the new timetable, or null if one already starts that day.
 export function splitTimetable(sem, date) {
-  sem.versions ??= [];
-  if (!isDate(date) || sem.versions.includes(date)) return false;
-  const base = versionAt(sem, date);
-  sem.slots.push(...slotsOf(sem, base).map(s => ({ ...s, id: uid(), from: date })));
-  sem.versions = [...sem.versions, date].sort();
-  return true;
+  if (!isDate(date) || sem.timetables.some(t => t.from === date)) return null;
+  const base = timetableAt(sem, date) ?? defaultTimetable();
+  const pid = new Map(base.periods.map(p => [p.id, uid()]));
+  const tt = { id: uid(), from: date, periods: base.periods.map(p => ({ ...p, id: pid.get(p.id) })),
+    cells: base.cells.map(c => ({ ...c, id: uid(), period: pid.get(c.period) })) };
+  sem.timetables = [...sem.timetables, tt].sort((a, b) => (a.from ?? '').localeCompare(b.from ?? ''));
+  return tt;
 }
-// Drop a changed timetable; the previous one runs on in its place. Marked classes keep their own snapshot.
-export function removeVersion(sem, date) {
-  sem.versions = (sem.versions ?? []).filter(v => v !== date);
-  sem.slots = sem.slots.filter(s => s.from !== date);
+// Drop a later timetable; the previous one runs on in its place. Attendance records are untouched.
+export function removeTimetable(sem, from) {
+  if (from !== null) sem.timetables = sem.timetables.filter(t => t.from !== from);
 }
 
 // One row per class on date d: timetable slots (with their record, if marked) plus extra classes and records whose slot

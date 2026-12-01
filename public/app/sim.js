@@ -1,5 +1,5 @@
 // Deterministic demo-semester generator for the sandbox, the sim CLI and tests. Pure: no DOM, no clock, no core.uid.
-import { addDays, daysBetween, weekday, newSemester, normalize, inSemester, attendanceStats, bunk, outlook, unmarked, cgpa, DEFAULT_SCALE } from './core.js';
+import { addDays, daysBetween, weekday, newSemester, slotsOn, normalize, inSemester, attendanceStats, bunk, outlook, unmarked, cgpa, DEFAULT_SCALE } from './core.js';
 
 // Small seeded PRNG (returns floats in [0, 1)). Same seed → same sequence.
 export function mulberry32(seed) {
@@ -35,8 +35,13 @@ export function simulate({ seed = 1, start = '2027-01-04', end = '2027-05-15', t
   let rnd;
   const stream = k => { rnd = mulberry32(Math.imul(seed, 0x9e3779b1) ^ k); }, int = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
   const sem = newSemester(id, { name, start, end });
-  sem.subjects = SUBJECTS.map(([id, name, code, credits]) => ({ id, name, code, credits, grade: null, ca: 40 }));
-  sem.slots = WEEK.map(([day, subjectId, start, end, kind = 'Lecture'], i) => ({ id: `t${i + 1}`, subjectId, day, start, end, kind, points: kind === 'Lab' ? 2 : 1, from: null }));
+  sem.subjects = SUBJECTS.map(([id, name, code, credits]) => ({ id, name, code, credits, grade: null, ca: 40, archived: false, color: null }));
+  // timetable layer: periods from the distinct times in WEEK, one cell per class
+  const times = [...new Set(WEEK.map(w => `${w[2]}-${w[3]}`))].sort();
+  sem.timetables = [{ id: 'tt-1', from: null, periods: times.map((t, i) => ({ id: `p${i + 1}`, start: t.slice(0, 5), end: t.slice(6) })),
+    cells: WEEK.map(([day, subjectId, start, end, kind = 'Lecture'], i) => ({ id: `t${i + 1}`, day, period: `p${times.indexOf(`${start}-${end}`) + 1}`,
+      span: 1, type: 'class', subjectId, kind, points: kind === 'Lab' ? 2 : 1 }))
+ }];
 
   // school days (have classes) from start up to today, inclusive
   const days = [];
@@ -50,7 +55,7 @@ export function simulate({ seed = 1, start = '2027-01-04', end = '2027-05-15', t
   const counts = {};
   for (const d of days) {
     stream(daysBetween(start, d));
-    const slots = sem.slots.filter(s => s.day === weekday(d));
+    const slots = slotsOn(sem, d);
     const holiday = rnd() < 0.04, sick = rnd() < 0.04;
     if (!skip.has(d) && (d < today || markToday))
       for (const s of slots) {

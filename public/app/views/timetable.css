@@ -1,0 +1,47 @@
+/* Timetable view */
+.tt-view > * { min-width: 0; }
+.tt-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tt-bar select, .tt-bar input { width: auto; }
+.tt-note { margin: 8px 0 0; font-size: 13px; }
+.tt-err { margin: 8px 0 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--pill-negative-bg); color: var(--pill-negative-ink); font-size: 13px; }
+.tt-modes { display: flex; }
+.tt-modes .seg button[aria-pressed="true"] { background: var(--raised); color: var(--text); }
+.tt-week { min-width: 8rem; text-align: center; font-weight: 500; }
+
+.tt-scroll { overflow-x: auto; margin-top: 12px; }
+.tt-grid { display: grid; gap: 4px; align-items: stretch; min-width: max-content; }
+.tt-corner, .tt-day { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.tt-day { display: flex; align-items: center; font-weight: 500; font-size: 13px; padding-right: 8px; }
+.tt-day.dim, .tt-cell.dim { opacity: .45; }
+.tt-ph { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 12px; color: var(--muted); padding-bottom: 4px; }
+.tt-lb { font-size: 12px; padding: 4px 0; min-height: 28px; }
+.tt-cell { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 8px; position: relative;
+  border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--text); font: 13px var(--font); text-align: left; }
+button.tt-cell { cursor: pointer; }
+button.tt-cell:hover { border-color: var(--control); }
+.tt-class { background: var(--raised); }
+.tt-lunch, .tt-free { color: var(--muted); }
+.tt-cell.tt-lunch, .tt-cell.tt-free { background: var(--panel); border-color: var(--rule); }
+.tt-sel, .tt-sel:hover { border-color: var(--hue); }
+.tt-n { font-weight: 500; overflow-wrap: anywhere; }
+.tt-k { font-size: 12px; color: var(--muted); }
+.tt-s { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--surface); font-weight: 700; font-size: 12px; } /* a neutral disc keeps the mark readable on any subject tint */
+.tinted .tt-k { color: inherit; opacity: .8; }
+.tt-s.present { color: var(--positive); }
+.tt-s.absent { color: var(--negative); }
+.tt-s.cancelled { color: var(--muted); }
+
+.tt-extra { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.tt-pop { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.tt-pop p { margin: 0 0 12px; }
+.tt-fields { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.tt-fields .field { min-width: 9rem; }
+.tt-fields input[type="number"] { width: 6rem; }
+.tt-periods { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.tt-periods h2 { margin: 0; }
+.tt-prow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; }
+.tt-prow > span { min-width: 5.5rem; font-size: 13px; }
+.tt-prow input { width: auto; }
+.tt-cell.tinted { background: oklch(var(--tag-bg-l) var(--tag-bg-c) var(--h)); color: oklch(var(--tag-ink-l) var(--tag-ink-c) var(--h)); }
+.tt-cell.tinted .tt-k { color: inherit; opacity: .8; }

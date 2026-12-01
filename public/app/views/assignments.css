@@ -58,3 +58,4 @@
 .as-flag-edit { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .as-edit { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
 .as-edit .field:nth-child(2), .as-edit .field:has(textarea), .as-edit .neg { grid-column: 1 / -1; }
+.as-subj .tag { white-space: normal; line-height: 1.3; padding-block: 2px; }

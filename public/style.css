@@ -1,6 +1,7 @@
 /* Achromatic ledger (tasteskill app style): ink chrome, one hue on data. Five themes share these tokens;
    every colour below the theme blocks must come from a token. View-specific rules live in /app/views/*.css. */
 :root {
+  --tag-bg-l: 0.94; --tag-bg-c: 0.045; --tag-ink-l: 0.42; --tag-ink-c: 0.13; --tag-solid-l: 0.62; --tag-solid-c: 0.16; --tag-glow: none;
   --ground: #f2f4f7;  --surface: #ffffff;  --raised: #eeeeee;  --panel: #fafafa;
   --border: #e6e6e6;  --rule: #e9ebee;     --control: #d4d4d4;
   --text: #0a0a0a;    --muted: #6b6b6b;
@@ -22,6 +23,7 @@
 }
 /* dark: true neutrals, elevation by lightness */
 :root[data-theme="dark"] {
+  --tag-bg-l: 0.30; --tag-bg-c: 0.05; --tag-ink-l: 0.86; --tag-ink-c: 0.09; --tag-solid-l: 0.72; --tag-solid-c: 0.14; --tag-glow: none;
   --ground: #0b0b0c; --surface: #141416; --raised: #232326; --panel: #18181b;
   --border: #26262a; --rule: #1f1f22; --control: #3a3a3f;
   --text: #f2f2f2; --muted: #a1a1a8;
@@ -37,6 +39,7 @@
 }
 /* neon dark: violet-black ground, cyan data, magenta action */
 :root[data-theme="neon"] {
+  --tag-bg-l: 0.27; --tag-bg-c: 0.09; --tag-ink-l: 0.89; --tag-ink-c: 0.17; --tag-solid-l: 0.80; --tag-solid-c: 0.22; --tag-glow: 0 0 8px oklch(0.8 0.22 var(--h) / .6);
   --ground: #07060d; --surface: #0f0d19; --raised: #1d1930; --panel: #130f22;
   --border: #2a2342; --rule: #1c1730; --control: #3b3260;
   --text: #f4f0ff; --muted: #a9a0c8;
@@ -53,6 +56,7 @@
 }
 /* batman dark: black, bat-signal yellow, a cut of red */
 :root[data-theme="batman"] {
+  --tag-bg-l: 0.26; --tag-bg-c: 0.04; --tag-ink-l: 0.85; --tag-ink-c: 0.10; --tag-solid-l: 0.74; --tag-solid-c: 0.15; --tag-glow: none;
   --ground: #0a0a0a; --surface: #121212; --raised: #1f1f1f; --panel: #161616;
   --border: #2a2a2a; --rule: #1c1c1c; --control: #3d3d3d;
   --text: #f2f2f0; --muted: #a8a69c;
@@ -69,6 +73,7 @@
 }
 /* jarvis dark: HUD blue-black, arc-reactor cyan, amber secondary */
 :root[data-theme="jarvis"] {
+  --tag-bg-l: 0.28; --tag-bg-c: 0.06; --tag-ink-l: 0.88; --tag-ink-c: 0.11; --tag-solid-l: 0.78; --tag-solid-c: 0.15; --tag-glow: 0 0 8px oklch(0.78 0.15 var(--h) / .5);
   --ground: #03080f; --surface: #071423; --raised: #0d2236; --panel: #0a1a2c;
   --border: #12324d; --rule: #0d2740; --control: #1d4a6e;
   --text: #dff6ff; --muted: #8fb3c9;
@@ -86,6 +91,7 @@
 /* "System" (no data-theme) follows the OS */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
+    --tag-bg-l: 0.30; --tag-bg-c: 0.05; --tag-ink-l: 0.86; --tag-ink-c: 0.09; --tag-solid-l: 0.72; --tag-solid-c: 0.14; --tag-glow: none;
     --ground: #0b0b0c; --surface: #141416; --raised: #232326; --panel: #18181b;
     --border: #26262a; --rule: #1f1f22; --control: #3a3a3f;
     --text: #f2f2f2; --muted: #a1a1a8;
@@ -259,3 +265,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .sync-dialog::backdrop { background: rgb(0 0 0 / .5); }
 .sync-dialog p { margin: 8px 0 16px; }
 @media (max-width: 420px) { .bar-right { gap: 10px; } .bar .link-btn { font-size: 13px; } }
+
+/* subject colour tags: a node carries --h (the subject's hue, set by ui.hued); each theme sets lightness and chroma */
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 4px; font-size: 12px; line-height: 20px; white-space: nowrap;
+  background: oklch(var(--tag-bg-l) var(--tag-bg-c) var(--h, 250)); color: oklch(var(--tag-ink-l) var(--tag-ink-c) var(--h, 250)); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: oklch(var(--tag-solid-l) var(--tag-solid-c) var(--h, 250)); box-shadow: var(--tag-glow); }
+.tinted { background: oklch(var(--tag-bg-l) var(--tag-bg-c) var(--h, 250)); color: oklch(var(--tag-ink-l) var(--tag-ink-c) var(--h, 250)); }
+.edge { box-shadow: inset 3px 0 0 oklch(var(--tag-solid-l) var(--tag-solid-c) var(--h, 250)); }

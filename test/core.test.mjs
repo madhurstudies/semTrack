@@ -5,13 +5,14 @@ import * as C from '../public/app/core.js';
 const sem = () => {
   const s = C.newSemester(4, { start: '2027-01-04', end: '2027-01-31' }); // Mon 4 Jan … Sun 31 Jan: 4 weeks
   s.subjects = [{ id: 'ds', name: 'DS', code: '', credits: 4, grade: null }, { id: 'cn', name: 'CN', code: '', credits: 3, grade: null }];
-  s.slots = [
-    { id: 'm1', subjectId: 'ds', day: 1, start: '09:00', end: '10:00', kind: 'Lecture', points: 1 },
-    { id: 'm2', subjectId: 'cn', day: 1, start: '11:00', end: '13:00', kind: 'Lab', points: 2 },
-    { id: 'w1', subjectId: 'ds', day: 3, start: '08:00', end: '09:00', kind: 'Lecture', points: 1 },
-  ];
+  const cell = (id, day, period, subjectId, kind = 'Lecture', points = 1, span = 1) => ({ id, day, period, span, type: 'class', subjectId, kind, points });
+  s.timetables = [{ id: 'tt', from: null,
+    periods: [{ id: 'a', start: '08:00', end: '09:00' }, { id: 'b', start: '09:00', end: '10:00' }, { id: 'c', start: '11:00', end: '12:00' }, { id: 'd', start: '12:00', end: '13:00' }],
+    cells: [cell('m1', 1, 'b', 'ds'), cell('m2', 1, 'c', 'cn', 'Lab', 2, 2), cell('w1', 3, 'a', 'ds'),
+      { id: 'l', day: 2, period: 'c', span: 1, type: 'lunch', subjectId: null, kind: 'Lecture', points: 1 }] }];
   return s;
 };
+const cells = s => s.timetables.flatMap(t => t.cells);
 
 test('dates', () => {
   assert.equal(C.weekday('2027-01-04'), 1);
@@ -41,7 +42,7 @@ test('normalize drops orphans and bad values', () => {
     tests: [{ subjectId: 'a', name: 'T', score: 5, max: 0 }], assignments: [{ subjectId: 'a', title: 'x', added: 'nope' }] }] });
   const s = d.semesters[0];
   assert.equal(s.subjects[0].credits, 4);
-  assert.equal(s.slots.length + s.attendance.length + s.tests.length + s.assignments.length, 0);
+  assert.equal(s.timetables[0].cells.length + s.attendance.length + s.tests.length + s.assignments.length, 0);
 });
 
 test('progress', () => {
@@ -71,7 +72,7 @@ test('sessions, marking and unmarked', () => {
   assert.deepEqual(s.attendance.map(r => r.status), ['cancelled', 'cancelled']);
   // deleting a slot keeps its history visible
   C.setAttendance(s, { date: '2027-01-06', slotId: 'w1', subjectId: 'ds', start: '08:00', points: 1, status: 'present' });
-  s.slots = s.slots.filter(x => x.id !== 'w1');
+  s.timetables[0].cells = s.timetables[0].cells.filter(x => x.id !== 'w1');
   assert.equal(C.sessionsOn(s, '2027-01-06').length, 1);
   assert.equal(C.attendanceStats(s, 'ds').attended, 1);
 });
@@ -157,33 +158,49 @@ test('removeSubject cascades', () => {
   const s = sem();
   C.setAttendance(s, { date: '2027-01-04', slotId: 'm1', subjectId: 'ds', status: 'present' });
   C.removeSubject(s, 'ds');
-  assert.deepEqual(s.slots.map(x => x.id), ['m2']);
+  assert.deepEqual(cells(s).map(x => x.id), ['m2', 'l']);
   assert.equal(s.attendance.length, 0);
 });
 
 test('timetable edit does not rewrite a marked class', () => {
   const s = sem();
   C.setAttendance(s, { date: '2027-01-04', slotId: 'm1', subjectId: 'ds', start: '09:00', end: '10:00', kind: 'Lecture', points: 1, status: 'present' });
-  Object.assign(s.slots.find(x => x.id === 'm1'), { subjectId: 'cn', start: '14:00' });
+  Object.assign(cells(s).find(x => x.id === 'm1'), { subjectId: 'cn', period: 'd' });
   const row = C.sessionsOn(s, '2027-01-04').find(x => x.key === 'm1');
   assert.equal(row.subjectId, 'ds'); assert.equal(row.start, '09:00');
 });
 
-test('timetable versions', () => {
+test('timetable layer: spans, lunch/ELH, versions', () => {
   const s = sem();
-  assert.equal(C.splitTimetable(s, '2027-01-18'), true);
-  assert.equal(C.splitTimetable(s, '2027-01-18'), false, 'one version per date');
-  C.slotsOf(s, '2027-01-18').filter(x => x.day === 3).forEach(x => { x.day = 4; }); // Wed class moves to Thu from 18 Jan
+  assert.deepEqual(C.sessionsOn(s, '2027-01-04').map(x => `${x.key} ${x.start}-${x.end}`), ['m1 09:00-10:00', 'm2 11:00-13:00'], 'a 2-period lab spans both');
+  assert.equal(C.sessionsOn(s, '2027-01-05').length, 0, 'lunch is not a class');
+  const tt = C.splitTimetable(s, '2027-01-18');
+  assert.ok(tt);
+  assert.equal(C.splitTimetable(s, '2027-01-18'), null, 'one timetable per date');
+  tt.cells.find(c => c.day === 3).day = 4; // the Wed class moves to Thu from 18 Jan
+  tt.periods[1].start = '09:10'; // and period b starts later
   assert.equal(C.slotsOn(s, '2027-01-13').length, 1, 'Wed before the change');
   assert.equal(C.slotsOn(s, '2027-01-20').length, 0, 'Wed after the change');
   assert.equal(C.slotsOn(s, '2027-01-21').length, 1, 'Thu after the change');
-  assert.equal(C.versionAt(s, '2027-01-17'), null);
-  assert.deepEqual(C.normalize({ semesters: [s] }).semesters[0].versions, ['2027-01-18']);
-  C.removeVersion(s, '2027-01-18');
+  assert.equal(C.slotsOn(s, '2027-01-18')[0].start, '09:10');
+  assert.equal(C.timetableAt(s, '2027-01-17').from, null);
+  assert.deepEqual(C.normalize({ semesters: [s] }).semesters[0].timetables.map(t => t.from), [null, '2027-01-18']);
+  C.removeTimetable(s, '2027-01-18');
   assert.equal(C.slotsOn(s, '2027-01-20').length, 1);
-  assert.equal(s.slots.length, 3);
+  assert.equal(C.allSlots(s).length, 3);
 });
 
+test('old flat slots migrate to a timetable, keeping ids for attendance', () => {
+  const d = C.normalize({ semesters: [{ id: '4', start: '2027-01-04', end: '2027-01-31', subjects: [{ id: 'ds', name: 'DS' }], versions: ['2027-01-18'],
+    slots: [{ id: 'x', subjectId: 'ds', day: 1, start: '09:00', end: '10:00' }, { id: 'y', subjectId: 'ds', day: 1, start: '09:00', end: '10:00', from: '2027-01-18' }],
+    attendance: [{ id: 'r', date: '2027-01-04', slotId: 'x', subjectId: 'ds', status: 'present', points: 1 }] }] });
+  const s = d.semesters[0];
+  assert.deepEqual(s.timetables.map(t => [t.from, t.cells.map(c => c.id)]), [[null, ['x']], ['2027-01-18', ['y']]]);
+  assert.equal(C.sessionsOn(s, '2027-01-04')[0].record.id, 'r');
+  assert.equal(C.sessionsOn(s, '2027-01-25')[0].key, 'y');
+  assert.deepEqual(C.normalize(structuredClone(d)), d);
+  assert.equal(C.normalize({ semesters: [{ id: '5' }] }).semesters[0].timetables[0].periods.length, 8, 'default periods');
+});
 test('test weightage: score scaled to counts-as marks', () => {
   const s = sem();
   s.tests = [{ id: 'a', subjectId: 'ds', name: 'CA1', date: null, score: 15, max: 20, outOf: 10 }, { id: 'b', subjectId: 'ds', name: 'CA2', date: null, score: 30, max: 30, outOf: null }];
@@ -208,4 +225,13 @@ test('skip budget, result declared, target plan', () => {
   const p = C.targetPlan(data, 8.5, 160);
   assert.equal(p.done, 24); assert.equal(p.left, 136);
   assert.equal(p.need, (8.5 * 160 - (160 + 36)) / 136);
+});
+
+test('subject colours: stored hue or an automatic one far from its neighbours', () => {
+  const s = sem();
+  assert.equal(C.subjectHue(s, 'ds'), 25); assert.equal(C.subjectHue(s, 'cn'), 255);
+  s.subjects[1].color = 150;
+  assert.equal(C.subjectHue(s, 'cn'), 150);
+  assert.equal(C.normalize({ semesters: [s] }).semesters[0].subjects[1].color, 150);
+  assert.equal(C.shortName({ name: 'Design and Analysis of Algorithms' }), 'DAA');
 });

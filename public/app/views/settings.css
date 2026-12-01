@@ -1,4 +1,4 @@
-/* Settings view: secondary tab row, general form, subjects table, weekly timetable. Tokens only. */
+/* Settings view: secondary tab row, general form, subjects table. Tokens only. */
 .subtabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
 .subtabs a { padding: 0 12px; height: 32px; display: inline-flex; align-items: center; border-radius: var(--radius-control);
   color: var(--muted); text-decoration: none; font-size: 13px; }
@@ -25,29 +25,9 @@
 .subjects-table .del { width: 200px; text-align: right; }
 .consequence { font-size: 12px; line-height: 16px; color: var(--muted); }
 
-/* timetable: version picker, then one day per panel, stacked; a slot row needs ~700px to keep the subject readable */
-.tt-head { display: grid; gap: 12px; justify-items: start; }
-.tt-head p { margin: 0; }
-.week { display: grid; gap: var(--gap); }
-.slots { list-style: none; margin: 0 0 12px; padding: 0; }
-.slot { display: grid; grid-template-columns: auto minmax(0, 1fr) 112px auto auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); }
-.slot:first-child { border-top: 0; padding-top: 0; }
-.slot input, .slot select { height: 36px; border-radius: var(--radius-control); padding: 0 8px; }
-.slot-times { display: flex; align-items: center; gap: 4px; }
-.slot-times input { width: 104px; }
-.slot-points { display: flex; align-items: center; gap: 4px; font-size: 13px; }
-.slot-points input { width: 56px; text-align: right; }
-.slot input[aria-invalid] { border-color: var(--negative); }
-.slot-error { grid-column: 1 / -1; font-size: 12px; color: var(--negative); }
-.slot-error:empty { display: none; }
-.day-none { margin: 0 0 12px; }
+/* retired subjects: listed last, muted */
+.subjects-table tr.retired, .subjects-table tr.retired input, .subjects-table tr.retired select { color: var(--muted); }
 
-@media (max-width: 760px) {
-  /* slot rows: times on one line, subject full width, kind + points + delete below */
-  .slot { grid-template-columns: minmax(0, 1fr) auto auto; }
-  .slot-times, .slot-subject { grid-column: 1 / -1; }
-  .slot-times input { flex: 1; width: auto; }
-}
 @media (max-width: 640px) {
   /* subjects table becomes stacked cards */
   .subjects-table thead { display: none; }
@@ -60,8 +40,12 @@
   .subjects-table td:nth-child(1), .subjects-table td:nth-child(5), .subjects-table .del { grid-column: 1 / -1; }
   table.list.subjects-table td.del { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .consequence { flex-basis: 100%; }
-  .slot input, .slot select, .slot .icon-btn, .subjects-table input, .subjects-table select, .day > .btn.small, .settings-cols .btn { height: 40px; }
-  .slot .icon-btn.small { width: 40px; }
+  .subjects-table input, .subjects-table select, .settings-cols .btn { height: 40px; }
   .subtabs a, .subjects-table .del .link-btn, .overview-panel .actions a { min-height: 40px; }
   .overview-panel .actions a { display: inline-flex; align-items: center; }
 }
+.sub-colour { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.swatches .dot { width: 20px; height: 20px; padding: 0; border: 2px solid transparent; cursor: pointer; }
+.swatches .dot[aria-pressed="true"] { border-color: var(--text); }
+.swatches input[type="range"] { width: 90px; height: 20px; padding: 0; }

@@ -1,6 +1,6 @@
 // Attendance: mark one day's classes, see what is still unmarked, and where each subject stands against the threshold.
-import { isDate, addDays, inSemester, sessionsOn, setAttendance, markDay, unmarked, attendanceStats, bunk, outlook, skipBudget, weekday, parse, iso, DAYS, KINDS, subjectOf } from '../core.js';
-import { el, fmtDate, fmtDay, plural, pct, iconButton, field, subjectSelect, empty } from '../ui.js';
+import { isDate, addDays, inSemester, sessionsOn, setAttendance, markDay, unmarked, attendanceStats, bunk, outlook, skipBudget, weekday, parse, iso, DAYS, KINDS, subjectOf, allSlots } from '../core.js';
+import { el, fmtDate, fmtDay, plural, pct, iconButton, field, subjectSelect, empty, subjectTag } from '../ui.js';
 
 const LABELS = { present: 'Present', absent: 'Absent', cancelled: 'NA' };
 const NA_HINT = "Not held, doesn't count";
@@ -12,7 +12,7 @@ let refocus = null;        // data-f of the control to focus after the next rend
 
 // Pure helpers.
 export const usesPoints = (sem, subjectId = null) =>
-  [...sem.slots, ...sem.attendance].some(x => (!subjectId || x.subjectId === subjectId) && x.points > 1);
+  [...allSlots(sem), ...sem.attendance].some(x => (!subjectId || x.subjectId === subjectId) && x.points > 1);
 export function standing(attended, total, threshold, unit) {
   if (!total) return null;
   const { canSkip, needed } = bunk(attended, total, threshold);
@@ -98,7 +98,7 @@ function sessionRow(ctx, date, r, makeup) {
   return el('li', { className: 'att-row' },
     el('div', { className: 'att-what' },
       el('span', { className: 'num att-time', textContent: r.start ? `${r.start}–${r.end || '—'}` : '—' }),
-      el('div', {}, el('div', { className: 'att-subj', textContent: name }),
+      el('div', {}, el('div', { className: 'att-subj' }, subjectOf(sem, r.subjectId) ? subjectTag(sem, r.subjectId, name) : name),
         el('div', { className: 'muted att-kind' }, r.kind, r.extra && ' · extra class',
           r.status === 'cancelled' && r.slotId && [' · ', el('button', { type: 'button', className: 'link-btn', textContent: 'Add make-up', on: { click: () => makeup(r) } })]))),
     el('div', { className: 'att-ctl' },
@@ -199,7 +199,7 @@ function predictorPanel(sem) {
       const end = b.canSkip == null ? null : b.reachable ? { text: `Can miss ${b.canSkip} of the ${b.remaining} left`, cls: b.canSkip ? 'pos' : 'warn' } : { text: `Can't reach ${t}% any more`, cls: 'neg' };
       const pill = x => x ? el('span', { className: `pill ${x.cls}`, textContent: x.text }) : el('span', { className: 'muted', textContent: '—' });
       return el('tr', { className: cls },
-        el('td', { textContent: label }),
+        el('td', {}, id ? subjectTag(sem, id, label) : label),
         el('td', { className: 'num', 'data-label': 'Now', textContent: s.total ? `${pct(s.pct)} (${s.attended}/${s.total})` : '—' }),
         el('td', {}, pill(st)), el('td', {}, pill(end)),
         el('td', { className: `num${o.best != null && o.best < t ? ' neg' : ''}`, 'data-label': 'Best possible', textContent: pct(o.best) }));

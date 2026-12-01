@@ -1,6 +1,6 @@
 // Analytics: read-only. KPI strip, attendance trend, attendance and tests per subject, assignments per week.
 import { addDays, weekday, attendanceStats, attendanceSeries, bunk, assignmentStats, testStats, sgpa } from '../core.js';
-import { el, empty, kpi, fmtShort, pct, gpa, plural } from '../ui.js';
+import { el, empty, kpi, fmtShort, pct, gpa, plural, subjectTag } from '../ui.js';
 
 // Monday-based weeks, latest first: added / done in the week and still open at its end. Pure.
 export function weekly(sem, today, n = 8) {
@@ -50,7 +50,7 @@ export async function render(root, ctx) {
     const fill = el('span', { className: 'an-fill' }), tick = el('span', { className: 'an-tick' });
     fill.style.width = `${a.pct ?? 0}%`; tick.style.left = `${t}%`;
     return el('li', { 'aria-label': `${s.name}: ${pct(a.pct)}, threshold ${t}%` },
-      el('div', { className: 'an-row-top' }, el('span', { className: 'an-name', title: s.name, textContent: s.name }),
+      el('div', { className: 'an-row-top' }, el('span', { className: 'an-name', title: s.name }, subjectTag(sem, s.id, s.name)),
         el('span', { className: 'an-figs' },
           b && el('span', { className: `pill ${b.needed ? 'neg' : 'pos'}`, textContent: b.needed ? `Need ${b.needed} more` : `Can skip ${b.canSkip}` }),
           el('span', { className: 'num an-pct', textContent: pct(a.pct) }))),
@@ -67,7 +67,7 @@ export async function render(root, ctx) {
     const fill = el('span', { className: 'an-fill' });
     fill.style.width = `${Math.min(100, Math.max(0, x.pct))}%`;
     return el('li', { 'aria-label': `${x.s.name}: ${pct(x.pct)}` },
-      el('div', { className: 'an-row-top' }, el('span', { className: 'an-name', title: x.s.name, textContent: x.s.name }),
+      el('div', { className: 'an-row-top' }, el('span', { className: 'an-name', title: x.s.name }, subjectTag(sem, x.s.id, x.s.name)),
         el('span', { className: 'num an-pct', textContent: pct(x.pct) })),
       el('div', { className: 'an-track', 'aria-hidden': 'true' }, fill));
   });

@@ -1,6 +1,6 @@
 // Close the day (#close/YYYY-MM-DD): mark that day's classes, then log what was set. One screen, no tabs.
 import { isDate, inSemester, sessionsOn, setAttendance, subjectOf, uid } from '../core.js';
-import { el, field, empty, fmtDay, fmtShort, plural } from '../ui.js';
+import { el, field, empty, fmtDay, fmtShort, plural, subjectTag } from '../ui.js';
 
 let focusKey = null;
 const LABEL = { present: 'Present', absent: 'Absent', cancelled: 'NA' };
@@ -15,7 +15,7 @@ export function render(root, ctx) {
   const mark = (s, status) => setAttendance(sem, { id: s.record?.id, date, slotId: s.slotId, subjectId: s.subjectId, start: s.start, end: s.end, kind: s.kind, points: s.points, status });
 
   const classRow = s => el('li', { className: 'cl-row' },
-    el('div', { className: 'cl-main' }, el('div', { textContent: subjectOf(sem, s.subjectId).name }),
+    el('div', { className: 'cl-main' }, el('div', {}, subjectTag(sem, s.subjectId, subjectOf(sem, s.subjectId).name)),
       el('div', { className: 'muted num', textContent: `${s.start}–${s.end} · ${s.kind} · ${plural(s.points, 'point')}` })),
     el('div', { className: 'seg', role: 'group', 'aria-label': `Attendance for ${subjectOf(sem, s.subjectId).name}` },
       ...['present', 'absent', 'cancelled'].map(st => el('button', { type: 'button', className: `seg-${st}`, textContent: LABEL[st], title: st === 'cancelled' ? "Not held, doesn't count" : null, 'aria-pressed': String(s.status === st),
@@ -43,7 +43,7 @@ export function render(root, ctx) {
         if (!title.value.trim()) { title.focus(); return; }
         sem.assignments.push({ id: uid(), subjectId: s.id, title: title.value.trim(), added: date, due: due.value || null, done: null, notes: nt.value.trim(), flag: false });
         focusKey = `t:${s.id}`; ctx.save();
-      } } }, el('strong', { className: 'cl-name', textContent: s.name }), title, due, nt, el('button', { type: 'submit', className: 'btn secondary', textContent: 'Add' })),
+      } } }, el('strong', { className: 'cl-name' }, subjectTag(sem, s.id, s.name)), title, due, nt, el('button', { type: 'submit', className: 'btn secondary', textContent: 'Add' })),
       mine.length > 0 && el('ul', { className: 'cl-added muted' }, ...mine.map(a => el('li', { textContent: a.title + (a.due ? ` · due ${fmtShort(a.due)}` : '') }))));
   };
   const step2 = el('section', { className: 'panel' },

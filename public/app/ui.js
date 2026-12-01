@@ -1,5 +1,5 @@
 // DOM helpers shared by every view. Text always goes in as textContent, never as HTML.
-import { parse, DAYS, weekday } from './core.js';
+import { parse, DAYS, weekday, subjectHue, shortName } from './core.js';
 import { SANDBOX, sync, pull, syncNow, resolve, save, snapshot } from './store.js';
 
 // el('div', { className: 'x', 'aria-label': 'y', on: { click } }, ...children). null/false children are skipped.
@@ -66,8 +66,16 @@ export function field(label, control, hint) {
   control.id ||= `f${++fid}`;
   return el('div', { className: 'field' }, el('label', { for: control.id, textContent: label }), control, hint && el('span', { className: 'hint', textContent: hint }));
 }
+// Subject colour: sets --h (the subject's hue) on a node; CSS classes .tag / .dot / .tinted / .edge turn it into
+// theme-tuned colours. subjectTag(sem, id) is the standard chip: a dot and the subject's short name.
+export const hued = (node, sem, id) => { node.style.setProperty('--h', subjectHue(sem, id)); return node; };
+export const subjectTag = (sem, id, text) => {
+  const s = sem.subjects.find(x => x.id === id);
+  return hued(el('span', { className: 'tag', title: s?.name ?? '' }, el('span', { className: 'dot', 'aria-hidden': 'true' }), text ?? (s ? shortName(s) : '—')), sem, id);
+};
+// retired (archived) subjects are left out, unless one is the current value
 export const subjectSelect = (sem, value = '', props = {}) => el('select', { required: true, ...props },
-  ...sem.subjects.map(s => el('option', { value: s.id, textContent: s.name, selected: s.id === value })));
+  ...sem.subjects.filter(s => !s.archived || s.id === value).map(s => el('option', { value: s.id, textContent: s.name, selected: s.id === value })));
 export const empty = (text, ...extra) => el('div', { className: 'empty' }, text, ...extra);
 export const kpi = (label, value, note) => el('div', {}, el('div', { className: 'kpi-label', textContent: label }),
   el('div', { className: 'kpi-value', textContent: value }), note && el('div', { className: 'kpi-note', textContent: note }));
